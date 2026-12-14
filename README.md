@@ -60,27 +60,38 @@ npm run desktop:dev
 
 ## APK Android
 
-Pré-requisitos: JDK 21, Android SDK com `platforms;android-36` e `build-tools;36.0.0`.
+O projeto nativo já está em `android/` (Capacitor 8). Pré-requisitos: JDK 21, Android SDK com `platforms;android-36` e `build-tools;36.0.0`.
 
 ```sh
-npx cap add android        # só na primeira vez
 npm run android:sync
 cd android
 gradlew.bat assembleRelease
 ```
 
-O APK sai em `android/app/build/outputs/apk/release/`.
+O APK sai em `android/app/build/outputs/apk/release/app-release.apk`.
 
-Para assinar a versão de release, crie `android/keystore.properties`:
+Para assinar a versão de release, crie `android/keystore.properties` (fora do Git):
 
 ```properties
-storeFile=../pdfscanner.keystore
+storeFile=../pdfscanner-release.keystore
 storePassword=...
 keyAlias=pdfscanner
 keyPassword=...
 ```
 
-Sem esse arquivo o Gradle gera o APK sem assinatura de release (instalável apenas se assinado depois).
+Sem esse arquivo o Gradle gera o APK sem assinatura de release.
+
+## Site publicado e atualizações em tempo real
+
+O site fica em **https://wescleyas.github.io/pdf-scanner/** (branch `gh-pages`). Para publicar uma nova versão:
+
+```sh
+powershell -ExecutionPolicy Bypass -File scripts/deploy-pages.ps1
+```
+
+O script roda `npm run build:pages` (base `/pdf-scanner/` + cópia `404.html` para as rotas) e envia o `dist` para o branch `gh-pages`.
+
+**Como o APK recebe as atualizações:** ele abre com o bundle local (funciona offline) e, em segundo plano, consulta `version.json` publicado no Pages. Se a versão publicada for mais nova que a instalada, o app troca automaticamente para a versão publicada (`?v=<versão>`). Basta publicar de novo — quem tem o APK recebe a atualização na próxima abertura, sem reinstalar. A lógica está em `src/lib/live-update.ts` e só é ativada dentro da WebView do Capacitor.
 
 ## Privacidade
 

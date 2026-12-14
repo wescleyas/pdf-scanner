@@ -571,6 +571,7 @@ export function PDFReader({
             <div className="pdfr-progress" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
           </header>
 
+          {railVisible && pdf && isMobile && <button type="button" className="pdfr-scrim" aria-label="Fechar miniaturas" onClick={() => setRail("closed")} />}
           {railVisible && pdf && <PageRail pdf={pdf} page={page} onPick={(next) => { jumpTo(next); if (isMobile) setRail("closed"); }} onClose={() => setRail("closed")} />}
 
           <div ref={stage} className="pdfr-stage" onClick={onStageClick}>

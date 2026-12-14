@@ -12,4 +12,6 @@
 - O leitor tem paleta própria (`--reader-*`), aplicada no contêiner `.pdfr`.
 - Electron só carrega `dist/index.html`; `contextIsolation` ligado e nenhum acesso a Node exposto no preload. Links externos vão para o navegador do sistema.
 - Capacitor empacota o mesmo `dist` (`webDir`), com `appId com.wescleyas.pdfscanner`. Não adicione service worker.
+- Atualizações ao vivo: `src/lib/live-update.ts` só roda na WebView (`https://localhost`), compara `BUILD_VERSION` (gerado por `scripts/prepare-build.mjs`) com `version.json` do Pages e redireciona para a versão publicada quando ela é mais nova. O bundle local continua sendo o fallback offline. Nunca ative esse redirecionamento no site publicado nem no Electron.
+- O deploy do Pages é feito por `scripts/deploy-pages.ps1` (branch `gh-pages`), porque o token do GitHub CLI local não tem o escopo `workflow`. Mantenha o build de Pages com `--base=/pdf-scanner/` e `App.tsx` lendo `import.meta.env.BASE_URL` como `basename`.
 - Ícones são gerados por `scripts/make-icons.ps1` (`build/icon.ico` e `public/`).

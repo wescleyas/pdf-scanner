@@ -146,8 +146,7 @@ export function ScanApp({ history = false, tools = false }: { history?: boolean;
     else if (((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0) navigate(-1);
     else if (history || tools) navigate("/");
   }
-  function openReader(file: File | null | undefined) {
-    if (file) setReaderFile(file);
+  function openReader() {
     readerInput.current?.click();
   }
   return (
@@ -175,7 +174,7 @@ export function ScanApp({ history = false, tools = false }: { history?: boolean;
             </NavLink>
           </nav>
           <div className="app-bar-actions">
-            <button type="button" className="reader-launch" onClick={() => openReader(null)}>
+            <button type="button" className="reader-launch" onClick={() => openReader()}>
               <BookOpenText />
               <span>Ler PDF</span>
             </button>
@@ -315,7 +314,7 @@ export function ScanApp({ history = false, tools = false }: { history?: boolean;
                       <h2>Seu PDF, do seu jeito.</h2>
                       <p>Rolagem contínua, miniaturas, zoom nítido, busca no texto e leitura em voz alta. Nada sai do aparelho.</p>
                       <div className="reader-spotlight-actions">
-                        <button type="button" className="btn-reader" onClick={() => openReader(null)}>
+                        <button type="button" className="btn-reader" onClick={() => openReader()}>
                           <BookOpenText />
                           Abrir PDF para ler
                         </button>
@@ -376,7 +375,7 @@ export function ScanApp({ history = false, tools = false }: { history?: boolean;
         <NavLink to="/" end className={({ isActive }) => (isActive ? "active" : "")}><ScanLine /><span>Escanear</span></NavLink>
         <NavLink to="/arquivos" className={({ isActive }) => (isActive ? "active" : "")}><Clock3 /><span>Arquivos</span></NavLink>
         <NavLink to="/ferramentas" className={({ isActive }) => (isActive ? "active" : "")} onClick={() => { setToolsKey((k) => k + 1); setToolOpen(false); }}><Wrench /><span>Ferramentas</span></NavLink>
-        <button type="button" className="tabbar-reader" onClick={() => openReader(null)} aria-label="Abrir PDF no leitor"><BookOpenText /><span>Ler PDF</span></button>
+        <button type="button" className="tabbar-reader" onClick={() => openReader()} aria-label="Abrir PDF no leitor"><BookOpenText /><span>Ler PDF</span></button>
       </nav>
 
       <Suspense fallback={null}>

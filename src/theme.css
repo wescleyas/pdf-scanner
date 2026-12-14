@@ -1190,11 +1190,16 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
   .pdfr.with-rail::after {
-    content: "";
+    content: none;
+  }
+  .pdfr-scrim {
     position: fixed;
     inset: 0;
     z-index: 15;
+    border: 0;
     background: oklch(0 0 0 / 0.42);
+    -webkit-backdrop-filter: blur(1px);
+    backdrop-filter: blur(1px);
   }
   .pdfr-rail {
     position: fixed;

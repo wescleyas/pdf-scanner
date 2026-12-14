@@ -63,7 +63,7 @@ export function App() {
   const base = import.meta.env.BASE_URL;
   const basename = base.startsWith("/") && base.length > 1 ? base.replace(/\/$/, "") : undefined;
   return (
-    <Router basename={basename}>
+    <Router basename={basename ?? "/"}>
       <ErrorBoundary>
         <Suspense fallback={<div className="boot-screen" role="status" aria-live="polite"><div><span className="boot-mark" />Carregando PDF&Scanner…</div></div>}>
           <Routes>
