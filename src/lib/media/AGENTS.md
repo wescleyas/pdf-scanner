@@ -1,0 +1,4 @@
+- Render image edits with browser-invoked Canvas helpers; preview uses bounded resolution while export applies the same operations at requested size, capped at 16MP to protect phone memory.
+- Store image blobs separately from PDF records in a device-only IndexedDB store; this preserves existing PDF library assumptions without uploading media.
+- Compose paired captures with capturePDF and render portraits through the shared browser-only portrait helper; shared preview/export geometry and print dimensions in millimetres preserve the crop and physical photo size.
+- Load the bundled MediaPipe portrait segmenter only after the white background is chosen; keep all pixels on-device, preserve the complete person and composite a soft mask onto white for natural document portraits.
