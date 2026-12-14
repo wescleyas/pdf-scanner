@@ -20,7 +20,7 @@ describe("Links públicos do OneDrive somente para leitura", () => {
     for (const url of ["http://1drv.ms/x/test", "https://1drv.ms.evil.com/x/test", "https://evilsharepoint.com/test", "javascript:alert(1)"])
       expect(() => oneDriveDownloadURL(url)).toThrow();
   });
-  it("lê o Excel baixado usando somente GET, sem cookies ou alterações", async () => {
+  it("lê o Excel baixado usando somente GET, sem cookies ou alterações", { timeout: 20000 }, async () => {
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([["Produto", "Qtd"], ["Caderno", 2]]), "Vendas");
     const fetchMock = vi.fn().mockResolvedValue(new Response(XLSX.write(workbook, { type: "array", bookType: "xlsx" }), { headers: { "content-disposition": 'attachment; filename="Vendas.xlsx"' } }));

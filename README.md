@@ -6,7 +6,8 @@ Leitor de PDF e scanner de documentos que rodam **inteiros no dispositivo**. O m
 
 O leitor é o centro do produto:
 
-- **Rolagem contínua** com página inteira ou largura ajustada, zoom de 50% a 400% que **re-renderiza nítido** (sem esticar bitmap) e atalhos de teclado.
+- **Rolagem contínua** com página inteira ou largura ajustada, zoom de 50% a 400% que **re-renderiza nítido** (sem esticar bitmap) e atalhos de teclado. Depois do zoom, a página cresce de verdade e o palco rola nos dois eixos, mantendo o ponto central da leitura.
+- **Leitor padrão no Android**: o APK responde a `VIEW` de `application/pdf`, aparece em "Abrir com" (inclusive em gerenciadores que enviam `content://` ou binário genérico) e pode ser marcado como padrão.
 - **Miniaturas** com carregamento sob demanda: a barra lateral no computador e uma gaveta no celular.
 - **Contador e salto de página**, barra de progresso, retomada automática da última página lida.
 - **Busca no texto** e **leitura em voz alta** com as vozes locais do aparelho.

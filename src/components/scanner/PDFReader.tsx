@@ -332,6 +332,21 @@ export function PDFReader({
     : Math.max(160, Math.min(available, 1180));
   const pageWidth = Math.round(baseWidth * zoom);
 
+  // Ao mudar o zoom (ou o modo de ajuste), mantém o centro do que está sendo lido
+  // e deixa o palco rolar nas duas direções para alcançar o restante da página.
+  const lastWidth = useRef(pageWidth);
+  useEffect(() => {
+    const scroller = scroll.current;
+    const previous = lastWidth.current;
+    lastWidth.current = pageWidth;
+    if (!scroller || !pdf || previous === pageWidth || previous <= 0) return;
+    const ratio = pageWidth / previous;
+    const centerX = scroller.scrollLeft + scroller.clientWidth / 2;
+    const centerY = scroller.scrollTop + scroller.clientHeight / 2;
+    scroller.scrollLeft = Math.max(0, centerX * ratio - scroller.clientWidth / 2);
+    scroller.scrollTop = Math.max(0, centerY * ratio - scroller.clientHeight / 2);
+  }, [pageWidth, pdf]);
+
   useEffect(() => {
     const element = stage.current;
     if (!element) return;

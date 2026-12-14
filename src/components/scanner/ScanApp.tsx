@@ -45,6 +45,7 @@ import { defaultName, movePage, type Filter } from "@/lib/scanner/document";
 import type { ImagesPerPage } from "@/lib/scanner/page-layout";
 import { pdfFilename } from "@/lib/scanner/pdf-tools";
 import { downloadPDF } from "@/lib/scanner/storage";
+import { listenPdfIntents } from "@/lib/pdf-intent";
 const filters: { value: Filter; label: string }[] = [
   { value: "original", label: "Original" },
   { value: "magic", label: "Mágico" },
@@ -135,6 +136,23 @@ export function ScanApp({ history = false, tools = false }: { history?: boolean;
         ? "Arquivos — PDF&Scanner"
         : "PDF&Scanner — leitor e scanner no seu dispositivo";
   }, [history, tools]);
+  // No APK, um PDF aberto pelo Android ("Abrir com" / leitor padrão) cai direto no leitor.
+  useEffect(() => {
+    let active = true;
+    let stop: (() => void) | undefined;
+    void listenPdfIntents((incoming) => {
+      if (!active) return;
+      setPreview(null);
+      setReaderFile(incoming);
+    }).then((dispose) => {
+      if (active) stop = dispose;
+      else dispose();
+    });
+    return () => {
+      active = false;
+      stop?.();
+    };
+  }, []);
   const editing = !history && !tools && pages.length > 0;
   const pdfPages = Math.ceil(pages.length / perPage);
   function back() {
@@ -307,26 +325,6 @@ export function ScanApp({ history = false, tools = false }: { history?: boolean;
                       </div>
                     </div>
                   )}
-
-                  <section className="reader-spotlight" aria-label="Leitor de PDF">
-                    <div className="reader-spotlight-text">
-                      <span className="eyebrow">LEITOR DE PDF</span>
-                      <h2>Seu PDF, do seu jeito.</h2>
-                      <p>Rolagem contínua, miniaturas, zoom nítido, busca no texto e leitura em voz alta. Nada sai do aparelho.</p>
-                      <div className="reader-spotlight-actions">
-                        <button type="button" className="btn-reader" onClick={() => openReader()}>
-                          <BookOpenText />
-                          Abrir PDF para ler
-                        </button>
-                        <Link className="reader-secondary" to="/arquivos"><Clock3 /> Continuar de um arquivo salvo</Link>
-                      </div>
-                    </div>
-                    <ul className="reader-spotlight-list">
-                      <li><Sparkles /> Zoom que re-renderiza a página, sem borrar</li>
-                      <li><Layers /> Miniaturas e salto direto para qualquer página</li>
-                      <li><ShieldCheck /> Leitura 100% local, sem conta e sem nuvem</li>
-                    </ul>
-                  </section>
 
                   <section
                     className={`scan-stage ${dragging ? "dragging" : ""}`}

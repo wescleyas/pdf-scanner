@@ -296,124 +296,6 @@ body {
   margin: 0 0 16px;
 }
 
-/* ————— Home: leitor em destaque ————— */
-
-.reader-spotlight {
-  position: relative;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.8fr);
-  gap: 26px;
-  padding: 28px 30px;
-  margin-bottom: 20px;
-  border-radius: 22px;
-  background:
-    radial-gradient(120% 150% at 100% 0%, oklch(0.62 0.115 178) 0%, transparent 58%),
-    radial-gradient(100% 120% at 0% 100%, oklch(0.29 0.06 196) 0%, transparent 62%),
-    linear-gradient(155deg, oklch(0.36 0.07 194), oklch(0.27 0.055 200));
-  color: oklch(0.98 0.01 190);
-  box-shadow: 0 30px 60px -38px oklch(0.2 0.06 195 / 0.8);
-  isolation: isolate;
-}
-.reader-spotlight::after {
-  content: "";
-  position: absolute;
-  right: -70px;
-  bottom: -130px;
-  width: 300px;
-  height: 300px;
-  border: 1px solid oklch(1 0 0 / 0.14);
-  border-radius: 50%;
-  box-shadow: 0 0 0 34px oklch(1 0 0 / 0.04), 0 0 0 76px oklch(1 0 0 / 0.025);
-  pointer-events: none;
-}
-.reader-spotlight .eyebrow {
-  color: oklch(0.86 0.09 175);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-}
-.reader-spotlight h2 {
-  margin: 10px 0 8px;
-  font-size: clamp(23px, 3vw, 31px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.12;
-}
-.reader-spotlight p {
-  max-width: 46ch;
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: oklch(0.92 0.03 185 / 0.82);
-}
-.reader-spotlight-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
-  margin-top: 20px;
-}
-.btn-reader {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: 999px;
-  background: oklch(0.99 0.008 190);
-  color: oklch(0.28 0.05 197);
-  font-size: 13.5px;
-  font-weight: 650;
-  box-shadow: 0 14px 30px -18px oklch(0 0 0 / 0.7);
-  transition: transform 0.16s var(--ease-out), background 0.18s;
-}
-.btn-reader:hover {
-  background: #fff;
-}
-.btn-reader:active {
-  transform: scale(0.975);
-}
-.btn-reader svg {
-  width: 18px;
-  height: 18px;
-}
-.reader-secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: oklch(0.92 0.03 185 / 0.85);
-  font-size: 12.5px;
-  text-decoration: none;
-  border-bottom: 1px solid oklch(1 0 0 / 0.25);
-  padding-bottom: 2px;
-}
-.reader-secondary:hover {
-  color: #fff;
-}
-.reader-spotlight-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 12px;
-  align-content: center;
-  font-size: 12.5px;
-  color: oklch(0.92 0.03 185 / 0.8);
-}
-.reader-spotlight-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  line-height: 1.45;
-}
-.reader-spotlight-list svg {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  margin-top: 1px;
-  color: oklch(0.85 0.1 175);
-}
-
 /* Scanner na nova superfície */
 .app-main .scan-stage {
   border: 1px solid var(--border);
@@ -677,6 +559,8 @@ body {
   overflow: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  /* O pinch do leitor é próprio; o navegador só cuida da rolagem em si. */
+  touch-action: pan-x pan-y;
   scrollbar-gutter: stable;
 }
 .pdfr-pages {
@@ -684,6 +568,10 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 18px;
+  /* Cresce com o zoom para o palco rolar nas duas direções; nunca menor que a área visível. */
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
   padding: 22px 20px 42px;
   transform-origin: top center;
   transition: transform 0.12s linear;
@@ -691,7 +579,6 @@ body {
 .pdfr-page {
   position: relative;
   flex: none;
-  max-width: 100%;
   overflow: hidden;
   border-radius: 3px;
   background: #fff;
@@ -1069,13 +956,6 @@ body {
   .app-nav a span {
     display: none;
   }
-  .reader-spotlight {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-  }
-  .reader-spotlight-list {
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  }
   .pdfr.with-rail {
     grid-template-columns: 210px minmax(0, 1fr);
   }
@@ -1114,23 +994,6 @@ body {
   }
   .app-main .page-heading h1 {
     font-size: 25px;
-  }
-  .reader-spotlight {
-    padding: 22px 20px;
-    border-radius: 18px;
-    margin-bottom: 16px;
-  }
-  .reader-spotlight p {
-    font-size: 13px;
-  }
-  .reader-spotlight-actions {
-    margin-top: 16px;
-    gap: 10px;
-  }
-  .btn-reader {
-    width: 100%;
-    justify-content: center;
-    height: 46px;
   }
   .app-main .action-row {
     grid-template-columns: 1fr;

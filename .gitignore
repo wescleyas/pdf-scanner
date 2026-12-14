@@ -35,3 +35,4 @@ Thumbs.db
 # Build gerado
 src/generated
 .build-version
+*.tsbuildinfo
