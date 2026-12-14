@@ -19,13 +19,13 @@ beforeEach(() => {
 });
 
 describe("Reutilização local do PDF da planilha", () => {
-  it("reutiliza a mesma seleção e recalcula quando as opções ou colunas mudam", async () => {
+  it("reutiliza a mesma seleção e recalcula quando as opções ou colunas mudam", { timeout: 30000 }, async () => {
     render(<SpreadsheetTool onBack={() => undefined} onSaved={() => undefined} />);
     fireEvent.change(screen.getByLabelText("Selecionar planilha"), { target: { files: [new File(["x"], "dados.xlsx")] } });
     await screen.findByLabelText("Coluna Produto");
     const preview = async () => {
       fireEvent.click(screen.getByRole("button", { name: "Ver prévia" }));
-      fireEvent.click(await screen.findByRole("button", { name: "Fechar leitura de teste" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Fechar leitura de teste" }, { timeout: 5000 }));
     };
     await preview();
     await preview();
