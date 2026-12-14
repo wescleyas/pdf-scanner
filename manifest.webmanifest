@@ -1,0 +1,17 @@
+{
+  "name": "PDF&Scanner",
+  "short_name": "PDF&Scanner",
+  "description": "Leitor de PDF e scanner de documentos que rodam inteiros no seu dispositivo.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1514",
+  "theme_color": "#0b6b5c",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

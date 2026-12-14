@@ -1,0 +1,2 @@
+async function i(e,o,a){const n=[];for(let t=1;t<=e.numPages&&!a?.aborted;t++){const r=await(await e.getPage(t)).getTextContent();n.push(r.items.map(s=>"str"in s?`${s.str}${s.hasEOL?`
+`:" "}`:"").join("").trim()),o(t,e.numPages)}return n}function g(e,o){const a=o.trim().toLocaleLowerCase("pt-BR");return a?e.flatMap((n,t)=>n.toLocaleLowerCase("pt-BR").includes(a)?[t]:[]):[]}export{g as matchingPages,i as readPDFText};
