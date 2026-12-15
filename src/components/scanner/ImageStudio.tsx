@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ToolGuide } from "./ToolGuide";
 import { useBackButton } from "@/hooks/use-back-button";
 import { baseName, canvasBlob, checkPixels, downloadMedia } from "@/lib/media/files";
+import { shareFile } from "@/lib/native-files";
 import {
   croppedBlob,
   cropInteractionAt,
@@ -211,11 +212,11 @@ export function ImageStudio({ onBack, onSaved }: { onBack: () => void; onSaved: 
         await saveImage({ id, name: filename, created: Date.now(), width: output.width, height: output.height, blob });
         savedId.current = id; vibrate(18); setStatus("Imagem salva em Arquivos.");
       } else if (action === "share") {
-        const share = new File([blob], filename, { type: format });
-        if (navigator.canShare?.({ files: [share] })) {
-          try { await navigator.share({ files: [share], title: baseName(name) }); }
-          catch (cause) { if (!(cause instanceof DOMException && cause.name === "AbortError")) downloadMedia(blob, filename); }
-        } else { downloadMedia(blob, filename); setStatus("Compartilhamento indisponível. Download iniciado."); }
+        const shared = await shareFile(blob, filename, baseName(name));
+        if (shared === "unsupported") {
+          await downloadMedia(blob, filename);
+          setStatus("Compartilhamento indisponível. Arquivo salvo em Downloads.");
+        }
       } else {
         const { PDFDocument } = await import("pdf-lib");
         const doc = await PDFDocument.create();

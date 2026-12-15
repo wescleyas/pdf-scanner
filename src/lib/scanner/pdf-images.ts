@@ -1,4 +1,6 @@
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
+import { toast } from "sonner";
+import { isNativeApp, saveFileToDevice } from "@/lib/native-files";
 import { pdfFilename } from "./pdf-tools";
 
 export type PNGResolution = "original" | "300" | "600";
@@ -99,7 +101,20 @@ export async function exportPDFImages(pdf: PDFDocumentProxy, indices: number[], 
   return { blob: new Blob([new Uint8Array(bytes)], { type: "application/zip" }), name: `${pdfFilename(name)} - páginas PNG.zip` };
 }
 
-export function downloadImages(blob: Blob, name: string) {
+export async function downloadImages(blob: Blob, name: string) {
+  // No APK, grava em Downloads do aparelho em vez de depender do download do WebView.
+  if (isNativeApp()) {
+    try {
+      const path = await saveFileToDevice(blob, name);
+      toast("Imagens salvas no celular", { description: path ?? name, duration: 8000 });
+    } catch {
+      toast("Não foi possível salvar as imagens", {
+        description: "Tente compartilhar o arquivo.",
+        duration: 8000,
+      });
+    }
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url; anchor.download = name;

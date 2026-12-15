@@ -42,7 +42,7 @@ export function FileLibrary({ documents, onUpdate, onOpen, onShare, onRemove, on
     setSelected(new Set()); setSelecting(false);
   }
   async function persist(doc: SavedPDF) {
-    try { await saveDocument(doc); onUpdate(doc); } catch { onReport("NÃ£o foi possÃ­vel salvar a alteraÃ§Ã£o.", true); }
+    try { await saveDocument(doc); onUpdate(doc); } catch { onReport("Não foi possível salvar a alteração.", true); }
   }
   async function readText(doc: SavedPDF) {
     if (doc.text !== undefined) { setTextOf(doc); return; }
@@ -53,7 +53,7 @@ export function FileLibrary({ documents, onUpdate, onOpen, onShare, onRemove, on
       const updated = { ...doc, text };
       await persist(updated);
       setTextOf(updated);
-    } catch { onReport("NÃ£o foi possÃ­vel ler o texto deste PDF. Verifique a conexÃ£o na primeira leitura e tente novamente.", true); }
+    } catch { onReport("Não foi possível ler o texto deste PDF. Verifique a conexão na primeira leitura e tente novamente.", true); }
     finally { setReading(null); }
   }
   async function organize() {
@@ -61,8 +61,8 @@ export function FileLibrary({ documents, onUpdate, onOpen, onShare, onRemove, on
     setSaving(true);
     try {
       const updated = { ...organizing, folder: folderName.trim() || "Scanner", tags: parseTags(tagNames) };
-      await saveDocument(updated); onUpdate(updated); setOrganizing(null); onReport("OrganizaÃ§Ã£o salva.");
-    } catch { onReport("NÃ£o foi possÃ­vel salvar a organizaÃ§Ã£o.", true); }
+      await saveDocument(updated); onUpdate(updated); setOrganizing(null); onReport("Organização salva.");
+    } catch { onReport("Não foi possível salvar a organização.", true); }
     finally { setSaving(false); }
   }
 
@@ -70,11 +70,11 @@ export function FileLibrary({ documents, onUpdate, onOpen, onShare, onRemove, on
     <div className="section-heading">
       <h2><Clock3 />{`Todos os PDFs (${documents.length})`}</h2>
       <div className="flex gap-2">
-        {documents.length > 0 && <Button size="icon" variant={selecting ? "secondary" : "outline"} title={selecting ? "Cancelar seleÃ§Ã£o" : "Selecionar"} aria-label={selecting ? "Cancelar seleÃ§Ã£o" : "Selecionar"} onClick={() => { setSelecting(!selecting); setSelected(new Set()); }}>{selecting ? <X /> : <CheckSquare />}</Button>}
+        {documents.length > 0 && <Button size="icon" variant={selecting ? "secondary" : "outline"} title={selecting ? "Cancelar seleção" : "Selecionar"} aria-label={selecting ? "Cancelar seleção" : "Selecionar"} onClick={() => { setSelecting(!selecting); setSelected(new Set()); }}>{selecting ? <X /> : <CheckSquare />}</Button>}
         <Button asChild size="icon" variant="outline" title="Novo documento"><Link to="/" aria-label="Novo documento"><Plus /></Link></Button>
       </div>
     </div>
-    {selecting && <div className="mb-3 grid min-h-11 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-1 rounded-md border border-border bg-muted/40 p-1.5" role="toolbar" aria-label="SeleÃ§Ã£o de arquivos">
+    {selecting && <div className="mb-3 grid min-h-11 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-1 rounded-md border border-border bg-muted/40 p-1.5" role="toolbar" aria-label="Seleção de arquivos">
       <span className="flex min-w-0 items-center gap-2 px-1.5 text-xs font-medium text-muted-foreground"><span className="tabular-nums text-foreground">{selected.size}</span><span>{selected.size === 1 ? "selecionado" : "selecionados"}</span></span>
       <Button variant="ghost" size="sm" className="h-8 px-2 text-xs" onClick={() => setSelected(selected.size === shown.length ? new Set() : new Set(shown.map((d) => d.id)))}>{selected.size === shown.length && shown.length > 0 ? "Desmarcar todos" : "Selecionar todos"}</Button>
       <div className="border-l border-border pl-1"><Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive" title="Excluir selecionados" aria-label="Excluir selecionados" disabled={!selected.size} onClick={removeSelected}><Trash2 /></Button></div>
@@ -89,15 +89,15 @@ export function FileLibrary({ documents, onUpdate, onOpen, onShare, onRemove, on
       </div>
       {tags.length > 0 && <label className="library-tag-filter"><Tags /><select aria-label="Filtrar por etiqueta" value={tag ?? ""} onChange={(e) => setTag(e.target.value || null)}><option value="">Todas as etiquetas</option>{tags.map((name) => <option key={name} value={name}>{name}</option>)}</select></label>}
     </>}
-    {documents.length === 0 ? <div className="empty-history"><div className="empty-icon"><FileText /></div><div><h3>Ainda nÃ£o hÃ¡ PDFs por aqui</h3><p>Seus documentos salvos aparecerÃ£o aqui.</p></div></div>
+    {documents.length === 0 ? <div className="empty-history"><div className="empty-icon"><FileText /></div><div><h3>Ainda não há PDFs por aqui</h3><p>Seus documentos salvos aparecerão aqui.</p></div></div>
     : shown.length === 0 ? <div className="empty-history"><Search /><p>Nenhum PDF encontrado.</p></div>
     : <div className="history-list">{shown.map((doc) => <article className="document-row" key={doc.id}>
         {selecting && <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" aria-label={`Selecionar ${doc.name}`} checked={selected.has(doc.id)} onChange={() => toggle(doc.id)} />}
         {doc.thumbnail ? <img src={doc.thumbnail} alt="Capa do PDF" loading="lazy" decoding="async" /> : <FileText aria-hidden="true" />}
         <div className="document-info">
           <Button variant="link" className="h-auto p-0 max-w-full justify-start text-foreground" title={`Abrir ${doc.name}`} onClick={() => onOpen(doc)}><h3>{doc.name}</h3></Button>
-          <p className="tabular-nums">{new Date(doc.created).toLocaleDateString("pt-BR")} Â· {doc.pages} {doc.pages === 1 ? "pÃ¡gina" : "pÃ¡ginas"} Â· {(doc.blob.size / 1024).toFixed(0)} KB</p>
-          <span className="folder-tag">{folderOf(doc)}{doc.text ? " Â· texto lido" : ""}</span>
+          <p className="tabular-nums">{new Date(doc.created).toLocaleDateString("pt-BR")} · {doc.pages} {doc.pages === 1 ? "página" : "páginas"} · {(doc.blob.size / 1024).toFixed(0)} KB</p>
+          <span className="folder-tag">{folderOf(doc)}{doc.text ? " · texto lido" : ""}</span>
           {!!doc.tags?.length && <div className="document-tags">{doc.tags.map((value) => <Button key={value} variant="ghost" size="sm" onClick={() => setTag(value)}><Tags />{value}</Button>)}</div>}
         </div>
         <div className="row-actions">
@@ -113,7 +113,7 @@ export function FileLibrary({ documents, onUpdate, onOpen, onShare, onRemove, on
       <section className="crop-modal text-modal">
         <header><h2 className="truncate">Texto de {textOf.name}</h2><Button variant="ghost" size="icon" aria-label="Fechar texto" onClick={() => setTextOf(null)}><X /></Button></header>
         <textarea readOnly value={textOf.text || "Nenhum texto encontrado neste PDF."} aria-label="Texto reconhecido" />
-        <footer><Button onClick={() => void navigator.clipboard.writeText(textOf.text ?? "").then(() => onReport("Texto copiado."), () => onReport("NÃ£o foi possÃ­vel copiar.", true))}><Copy />Copiar texto</Button></footer>
+        <footer><Button onClick={() => void navigator.clipboard.writeText(textOf.text ?? "").then(() => onReport("Texto copiado."), () => onReport("Não foi possível copiar.", true))}><Copy />Copiar texto</Button></footer>
       </section>
     </div>}
     {organizing && <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={`Organizar ${organizing.name}`} onKeyDown={(e) => { if (e.key === "Escape") setOrganizing(null); }}>
@@ -122,10 +122,10 @@ export function FileLibrary({ documents, onUpdate, onOpen, onShare, onRemove, on
         <div className="organize-fields">
           <label className="field"><span>Pasta</span><input autoFocus list="library-folders" aria-label="Pasta do PDF" value={folderName} onChange={(e) => setFolderName(e.target.value)} /></label>
           <datalist id="library-folders">{folders.map((value) => <option key={value} value={value} />)}</datalist>
-          <label className="field"><span>Etiquetas (separadas por vÃ­rgula)</span><input aria-label="Etiquetas do PDF" value={tagNames} onChange={(e) => setTagNames(e.target.value)} placeholder="Trabalho, contratos, 2026" /></label>
+          <label className="field"><span>Etiquetas (separadas por vírgula)</span><input aria-label="Etiquetas do PDF" value={tagNames} onChange={(e) => setTagNames(e.target.value)} placeholder="Trabalho, contratos, 2026" /></label>
           <div className="document-tags">{tags.map((value) => <Button type="button" variant="outline" size="sm" key={value} onClick={() => setTagNames(parseTags(`${tagNames},${value}`).join(", "))}><Plus />{value}</Button>)}</div>
         </div>
-        <footer><Button type="button" variant="outline" onClick={() => setOrganizing(null)}>Cancelar</Button><Button type="submit" disabled={saving}>{saving ? <Loader2 className="animate-spin" /> : <FolderInput />}Salvar organizaÃ§Ã£o</Button></footer>
+        <footer><Button type="button" variant="outline" onClick={() => setOrganizing(null)}>Cancelar</Button><Button type="submit" disabled={saving}>{saving ? <Loader2 className="animate-spin" /> : <FolderInput />}Salvar organização</Button></footer>
       </form>
     </div>}
   </section>;

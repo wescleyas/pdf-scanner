@@ -6,6 +6,8 @@
 - O leitor tem uma única porta de entrada: o botão "Ler PDF" (barra e rodapé) em `ScanApp`. Não exponha o leitor como ferramenta em `PDFTools` nem como card na tela Escanear.
 - `.pdfr-pages` usa `width: max-content` + `min-width: 100%` e `.pdfr-page` não tem `max-width`: com zoom, o conteúdo precisa exceder o palco para o `.pdfr-scroll` rolar nos dois eixos. Ao mudar a largura, o leitor reajusta `scrollLeft`/`scrollTop` para manter o centro da leitura; `.pdfr-scroll` define `touch-action: pan-x pan-y` porque o pinch é tratado em JS.
 - No APK, `src/lib/pdf-intent.ts` escuta `getLaunchUrl`/`appUrlOpen` do `@capacitor/app` e abre o PDF recebido (o Capacitor serve `content://` via `convertFileSrc`). O `AndroidManifest.xml` declara os filtros `VIEW` de PDF.
+- Downloads e compartilhamento no APK passam por `src/lib/native-files.ts`: `DownloadsPlugin.java` grava em `Downloads/PDF&Scanner` (MediaStore no Android 10+, pasta pública com permissão até o 9) e o compartilhamento usa `@capacitor/filesystem` (cache) + `@capacitor/share`, que entrega `file://` pelo FileProvider. Nunca dependa de `a[download]` nem de `navigator.share` dentro da WebView.
+- Textos com acento são UTF-8: não edite arquivos do app com ferramentas que regravam em Latin-1 (já apareceu "NÃ£o" em `FileLibrary.tsx`).
 - PDF.js é carregado uma vez por sessão (`pdfEngine`) e o worker é configurado nessa carga. Sempre passe o canvas em `page.render({ canvas, viewport, transform })` e cancele a tarefa na limpeza.
 - Toda análise de documento (texto, OCR, imagens, planilhas) continua no navegador e sob demanda; nunca em módulo de nível superior.
 - Guarde PDFs gerados em IndexedDB; a última página lida fica em `localStorage` com chave por nome/tamanho/data do arquivo.

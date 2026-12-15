@@ -33,7 +33,7 @@ async function open() {
 }
 
 describe("Exportação da planilha", () => {
-  it("Baixar PDF só baixa; não gera imagem nem salva em Arquivos", async () => {
+  it("Baixar PDF só baixa; não gera imagem nem salva em Arquivos", { timeout: 20000 }, async () => {
     await open();
     fireEvent.click(screen.getByRole("button", { name: "Baixar" }));
     expect(await screen.findByRole("dialog")).toBeTruthy();

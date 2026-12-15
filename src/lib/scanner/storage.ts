@@ -1,5 +1,6 @@
 import { openDB } from "idb";
 import { toast } from "sonner";
+import { isNativeApp, saveFileToDevice, shareFile } from "@/lib/native-files";
 
 export const OPEN_DOWNLOAD_EVENT = "scanpdf:open-download";
 export type SavedPDF = {
@@ -33,17 +34,38 @@ export async function deleteDocument(id: string) {
   const db = await database();
   await db.delete("documents", id);
 }
-export function downloadPDF(blob: Blob, name: string) {
+export async function downloadPDF(blob: Blob, name: string) {
+  const filename = `${name.replace(/\.pdf$/i, "")}.pdf`;
+  const file = new File([blob], filename, { type: "application/pdf" });
+  // No APK o download precisa ir para Downloads do aparelho; o navegador não salva sozinho.
+  if (isNativeApp()) {
+    try {
+      const path = await saveFileToDevice(blob, filename);
+      toast("PDF salvo no celular", {
+        description: `${path ?? filename} · Abra o PDF sem sair do PDF&Scanner.`,
+        duration: 10000,
+        action: {
+          label: "Abrir",
+          onClick: () => window.dispatchEvent(new CustomEvent<File>(OPEN_DOWNLOAD_EVENT, { detail: file })),
+        },
+      });
+    } catch {
+      toast("Não foi possível salvar em Downloads", {
+        description: "Use Compartilhar ou Salvar para guardar o PDF no aparelho.",
+        duration: 8000,
+      });
+    }
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `${name.replace(/\.pdf$/i, "")}.pdf`;
+  a.download = filename;
   a.rel = "noopener";
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 15000);
-  const file = new File([blob], a.download, { type: "application/pdf" });
   toast("Download iniciado", {
     description: `${file.name} · Abra o PDF sem sair do PDF&Scanner.`,
     duration: 10000,
@@ -54,14 +76,15 @@ export function downloadPDF(blob: Blob, name: string) {
   });
 }
 export async function sharePDF(blob: Blob, name: string) {
-  const file = new File([blob], `${name.replace(/\.pdf$/i, "")}.pdf`, { type: "application/pdf" });
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: name });
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return;
-      // Share needs a fresh tap; after generating the PDF it may be refused, so download instead.
-      downloadPDF(blob, name);
-    }
-  } else downloadPDF(blob, name);
+  const filename = `${name.replace(/\.pdf$/i, "")}.pdf`;
+  try {
+    const result = await shareFile(blob, filename, filename);
+    // Fora do APK, navegadores sem suporte a arquivos ainda caem no download.
+    if (result === "unsupported") await downloadPDF(blob, name);
+  } catch {
+    toast("Não foi possível compartilhar", {
+      description: "Tente de novo ou use Baixar para salvar o PDF.",
+      duration: 8000,
+    });
+  }
 }

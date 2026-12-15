@@ -1,3 +1,6 @@
+import { toast } from "sonner";
+import { isNativeApp, saveFileToDevice } from "@/lib/native-files";
+
 /** Local file helpers, called only by browser actions. */
 export function baseName(name: string) {
   return (
@@ -7,7 +10,20 @@ export function baseName(name: string) {
       .trim() || "Arquivo"
   );
 }
-export function downloadMedia(blob: Blob, name: string) {
+export async function downloadMedia(blob: Blob, name: string) {
+  // No APK o WebView não baixa por conta própria: grava em Downloads do aparelho.
+  if (isNativeApp()) {
+    try {
+      const path = await saveFileToDevice(blob, name);
+      toast("Arquivo salvo no celular", { description: path ?? name, duration: 8000 });
+    } catch {
+      toast("Não foi possível salvar em Downloads", {
+        description: "Tente compartilhar o arquivo ou usar Salvar.",
+        duration: 8000,
+      });
+    }
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
