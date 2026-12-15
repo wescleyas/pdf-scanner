@@ -51,7 +51,9 @@ async function shareNatively(blob: Blob, name: string, title: string) {
     import("@capacitor/filesystem"),
     import("@capacitor/share"),
   ]);
-  const path = `compartilhar/${Date.now()}-${cleanName(name)}`;
+  // Uma pasta por envio mantém o nome original: o WhatsApp mostra o nome do arquivo,
+  // sem o número usado para diferenciar envios no cache.
+  const path = `compartilhar/${Date.now()}/${cleanName(name)}`;
   const written = await Filesystem.writeFile({
     path,
     data: await base64(blob),

@@ -1,7 +1,7 @@
 {
   "name": "pdfscanner",
   "private": true,
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "PDF&Scanner — leitor de PDF e scanner de documentos que roda inteiro no dispositivo.",
   "author": "Wescley",
   "type": "module",

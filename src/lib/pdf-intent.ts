@@ -36,12 +36,27 @@ export async function fileFromIntentUri(uri: string): Promise<File | null> {
  * Escuta o PDF que o Android manda abrir: na inicialização (`getLaunchUrl`) e
  * enquanto o app está aberto (`appUrlOpen`). Fora do APK não faz nada.
  */
+const LAUNCH_KEY = "pdfscanner-pdf-launch";
+
+/** O intent de abertura continua disponível em `getLaunchUrl`; ele só pode abrir uma vez. */
+function claimLaunch(url: string) {
+  try {
+    if (sessionStorage.getItem(LAUNCH_KEY) === url) return false;
+    sessionStorage.setItem(LAUNCH_KEY, url);
+    return true;
+  } catch {
+    return true;
+  }
+}
+
 export async function listenPdfIntents(onOpen: (file: File) => void): Promise<() => void> {
   if (!Capacitor.isNativePlatform()) return () => undefined;
   let lastUrl = "";
   let lastAt = 0;
-  const open = async (url?: string | null) => {
+  const open = async (url: string | null | undefined, once = false) => {
     if (!url) return;
+    // O app é montado de novo a cada troca de tela: sem essa marca, o PDF abria de novo.
+    if (once && !claimLaunch(url)) return;
     const now = Date.now();
     if (url === lastUrl && now - lastAt < 1500) return;
     lastUrl = url;
@@ -53,7 +68,7 @@ export async function listenPdfIntents(onOpen: (file: File) => void): Promise<()
     const { App } = await import("@capacitor/app");
     const listener = await App.addListener("appUrlOpen", (event) => { void open(event.url); });
     const launch = await App.getLaunchUrl();
-    if (launch?.url) await open(launch.url);
+    if (launch?.url) await open(launch.url, true);
     return () => { void listener.remove(); };
   } catch {
     return () => undefined;
