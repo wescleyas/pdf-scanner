@@ -1,1 +1,0 @@
-import{j as o}from"./react-DebcDhoa.js";import{S as r}from"./ScanApp-rPZVSVcc.js";import"./jspdf-BejGaP0I.js";import"./index-C_VtH4ae.js";function i(){return o.jsx(r,{tools:!0})}export{i as ToolsPage};
