@@ -1,1 +1,0 @@
-import{j as r}from"./react-DebcDhoa.js";import{S as t}from"./ScanApp-DbCqli2y.js";import"./jspdf-BejGaP0I.js";import"./index-JazZz11T.js";function s(){return r.jsx(t,{history:!0})}export{s as FilesPage};

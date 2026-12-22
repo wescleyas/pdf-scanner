@@ -1,0 +1,1 @@
+import{j as o}from"./react-BfkS4jAk.js";import{S as r}from"./ScanApp-Ckzs35fQ.js";import"./jspdf-CPoNunLM.js";import"./index--ctrotYI.js";import"./dist-BDbX7_b-.js";function e(){return o.jsx(r,{tools:!0})}export{e as ToolsPage};
