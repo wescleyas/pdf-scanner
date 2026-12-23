@@ -1,0 +1,1 @@
+import{j as r}from"./react-BfkS4jAk.js";import{S as o}from"./ScanApp-BpIB97TA.js";import"./jspdf-BbfUFE2z.js";import"./index-TRq6P0Sy.js";import"./dist-BDbX7_b-.js";function n(){return r.jsx(o,{home:!0})}export{n as ScanPage};
